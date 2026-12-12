@@ -83,9 +83,6 @@ const GlobalThemeBinder: React.FC = () => {
 
 export default function App() {
   const [inviteUnlocked, setInviteUnlocked] = useState<boolean>(() => hasValidInviteSession());
-  if (!inviteUnlocked) {
-    return <InviteAccessGate onUnlocked={() => setInviteUnlocked(true)} />;
-  }
 
   return (
     <AudienceProvider>
@@ -120,7 +117,16 @@ export default function App() {
               <Route path="/trust" element={<TrustPage />} />
               <Route path="/kiosk" element={<KioskPage />} />
               <Route path="/calm" element={<CalmRoutineComposer />} />
-              <Route path="/studio" element={<StudioWorkspace />} />
+              <Route
+                path="/studio"
+                element={
+                  inviteUnlocked ? (
+                    <StudioWorkspace />
+                  ) : (
+                    <InviteAccessGate onUnlocked={() => setInviteUnlocked(true)} />
+                  )
+                }
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
