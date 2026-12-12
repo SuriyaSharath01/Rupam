@@ -38,12 +38,34 @@ function usePageMeta(title: string, description: string) {
   }, [title, description]);
 }
 
+type BillingCycle = 'monthly' | 'annual';
+
+const STRIPE_PAYMENT_LINKS: Record<
+  'individual' | 'single-site' | 'multi-site',
+  Record<BillingCycle, string>
+> = {
+  individual: {
+    monthly: (import.meta.env.VITE_STRIPE_LINK_INDIVIDUAL_MONTHLY ?? '').trim(),
+    annual: (import.meta.env.VITE_STRIPE_LINK_INDIVIDUAL_ANNUAL ?? '').trim(),
+  },
+  'single-site': {
+    monthly: (import.meta.env.VITE_STRIPE_LINK_SINGLE_SITE_MONTHLY ?? '').trim(),
+    annual: (import.meta.env.VITE_STRIPE_LINK_SINGLE_SITE_ANNUAL ?? '').trim(),
+  },
+  'multi-site': {
+    monthly: (import.meta.env.VITE_STRIPE_LINK_MULTI_SITE_MONTHLY ?? '').trim(),
+    annual: (import.meta.env.VITE_STRIPE_LINK_MULTI_SITE_ANNUAL ?? '').trim(),
+  },
+};
+
 const PRICING_TIERS = [
   {
     id: 'free',
     name: 'Free Starter',
-    price: '£0',
-    cadence: 'Forever · No card needed',
+    monthlyPrice: '£0',
+    annualPrice: '£0',
+    monthlyCadence: 'Forever · No card needed',
+    annualCadence: 'Forever · No card needed',
     audience: 'Try Rupam immediately in any browser',
     highlight: false,
     ctaLabel: 'Start Free in Studio',
@@ -59,12 +81,14 @@ const PRICING_TIERS = [
   {
     id: 'individual',
     name: 'Individual / Carer',
-    price: '£8',
-    cadence: 'per month · or £84/year',
+    monthlyPrice: '£8',
+    annualPrice: '£84',
+    monthlyCadence: 'per month · or £84/year',
+    annualCadence: 'per year (£7/mo equivalent)',
     audience: 'For parents, independent SaLTs & tutors',
     highlight: false,
-    ctaLabel: 'Open Studio & Upgrade Anytime',
-    ctaTo: '/studio',
+    ctaLabel: 'Subscribe via Stripe',
+    ctaTo: '',
     features: [
       'Unlimited A4 boards, lanyards & 5cm PECS',
       'Full Easy Read writer & sense switcher',
@@ -76,11 +100,13 @@ const PRICING_TIERS = [
   {
     id: 'single-site',
     name: 'Care Home / School Site',
-    price: '£29',
-    cadence: 'per month · billed £348/year',
+    monthlyPrice: '£29',
+    annualPrice: '£348',
+    monthlyCadence: 'per month · or £348/year',
+    annualCadence: 'per year (£29/month equivalent)',
     audience: 'Unlimited staff on one UK site',
     highlight: true,
-    ctaLabel: 'Download Manager Quote (PDF)',
+    ctaLabel: 'Subscribe via Stripe',
     ctaTo: '',
     features: [
       'Unlimited staff across one care home or school',
@@ -93,11 +119,13 @@ const PRICING_TIERS = [
   {
     id: 'multi-site',
     name: 'Multi-Site Group / Trust',
-    price: '£89',
-    cadence: 'per month · billed £1,068/year',
+    monthlyPrice: '£89',
+    annualPrice: '£1,068',
+    monthlyCadence: 'per month · or £1,068/year',
+    annualCadence: 'per year (£89/month equivalent)',
     audience: 'Up to 5 care homes, schools or clinics',
     highlight: false,
-    ctaLabel: 'Download Group Quote (PDF)',
+    ctaLabel: 'Subscribe via Stripe',
     ctaTo: '',
     features: [
       'Everything in Single Site across 5 locations',
@@ -153,6 +181,7 @@ export const PricingPage: React.FC = () => {
     'Transparent UK pricing for care homes, SEND schools, NHS teams, and families. Free starter tier, £8/mo individual, and £29/mo unlimited site licences with instant Manager Quote PDFs.',
   );
 
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteOrgName, setQuoteOrgName] = useState('Meadowview Care Home');
   const [quoteManagerRole, setQuoteManagerRole] = useState('Registered Manager');
@@ -193,64 +222,136 @@ export const PricingPage: React.FC = () => {
 
         <section className="px-6 py-14">
           <div className="mx-auto max-w-6xl space-y-12">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-              {PRICING_TIERS.map((tier) => (
-                <div
-                  key={tier.id}
-                  className={`rounded-3xl border bg-white p-6 flex flex-col justify-between space-y-6 shadow-2xs ${
-                    tier.highlight
-                      ? 'border-2 border-[#D45A1A] shadow-sm'
-                      : 'border-slate-200'
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-extrabold transition ${
+                    billingCycle === 'monthly'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-950'
                   }`}
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-lg font-black text-slate-950">{tier.name}</h2>
-                      {tier.highlight && (
-                        <span className="rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#B84710]">
-                          Most Popular
-                        </span>
+                  Monthly Billing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('annual')}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-extrabold transition ${
+                    billingCycle === 'annual'
+                      ? 'bg-[#D45A1A] text-white'
+                      : 'text-slate-600 hover:text-slate-950'
+                  }`}
+                >
+                  Annual Billing
+                </button>
+              </div>
+              <span className="text-xs font-semibold text-slate-500">
+                Direct Stripe Checkout · Instant browser activation
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+              {PRICING_TIERS.map((tier) => {
+                const paidId =
+                  tier.id === 'individual' ||
+                  tier.id === 'single-site' ||
+                  tier.id === 'multi-site'
+                    ? tier.id
+                    : null;
+                const stripeUrl = paidId
+                  ? STRIPE_PAYMENT_LINKS[paidId][billingCycle]
+                  : '';
+                const displayPrice =
+                  billingCycle === 'annual' ? tier.annualPrice : tier.monthlyPrice;
+                const displayCadence =
+                  billingCycle === 'annual' ? tier.annualCadence : tier.monthlyCadence;
+
+                return (
+                  <div
+                    key={tier.id}
+                    className={`rounded-3xl border bg-white p-6 flex flex-col justify-between space-y-6 shadow-2xs ${
+                      tier.highlight
+                        ? 'border-2 border-[#D45A1A] shadow-sm'
+                        : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-lg font-black text-slate-950">{tier.name}</h2>
+                        {tier.highlight && (
+                          <span className="rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#B84710]">
+                            Most Popular
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <div className="text-3xl font-black text-slate-950">{displayPrice}</div>
+                        <div className="text-xs font-semibold text-slate-500">{displayCadence}</div>
+                      </div>
+                      <p className="text-xs font-bold text-slate-700">{tier.audience}</p>
+                      <ul className="space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-700">
+                        {tier.features.map((feat) => (
+                          <li key={feat} className="flex items-start gap-2">
+                            <Check className="h-4 w-4 text-teal-700 shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="space-y-2">
+                      {tier.ctaTo ? (
+                        <Link
+                          to={tier.ctaTo}
+                          className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-3 text-xs font-extrabold text-white hover:bg-[#D45A1A] transition"
+                        >
+                          <span>{tier.ctaLabel}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      ) : stripeUrl ? (
+                        <a
+                          href={stripeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-xs font-extrabold text-white transition ${
+                            tier.highlight
+                              ? 'bg-[#D45A1A] hover:bg-[#b84710]'
+                              : 'bg-slate-900 hover:bg-[#D45A1A]'
+                          }`}
+                        >
+                          <span>{tier.ctaLabel}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <Link
+                          to="/studio"
+                          className={`inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-xs font-extrabold text-white transition ${
+                            tier.highlight
+                              ? 'bg-[#D45A1A] hover:bg-[#b84710]'
+                              : 'bg-slate-900 hover:bg-[#D45A1A]'
+                          }`}
+                        >
+                          <span>Start in Studio</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
+
+                      {paidId && (
+                        <button
+                          type="button"
+                          onClick={() => openQuoteFor(paidId)}
+                          className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-[11px] font-extrabold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          <span>Manager Quote (PDF)</span>
+                        </button>
                       )}
                     </div>
-                    <div>
-                      <div className="text-3xl font-black text-slate-950">{tier.price}</div>
-                      <div className="text-xs font-semibold text-slate-500">{tier.cadence}</div>
-                    </div>
-                    <p className="text-xs font-bold text-slate-700">{tier.audience}</p>
-                    <ul className="space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-700">
-                      {tier.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2">
-                          <Check className="h-4 w-4 text-teal-700 shrink-0 mt-0.5" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-
-                  {tier.ctaTo ? (
-                    <Link
-                      to={tier.ctaTo}
-                      className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-3 text-xs font-extrabold text-white hover:bg-[#D45A1A] transition"
-                    >
-                      <span>{tier.ctaLabel}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => openQuoteFor(tier.id)}
-                      className={`inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-xs font-extrabold text-white transition ${
-                        tier.highlight
-                          ? 'bg-[#D45A1A] hover:bg-[#b84710]'
-                          : 'bg-slate-900 hover:bg-[#D45A1A]'
-                      }`}
-                    >
-                      <Printer className="h-3.5 w-3.5" />
-                      <span>{tier.ctaLabel}</span>
-                    </button>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Charity & Family Bursary Banner */}
