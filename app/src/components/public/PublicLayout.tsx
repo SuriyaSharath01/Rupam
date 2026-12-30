@@ -183,7 +183,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
         {/* Main Content */}
         <Breadcrumbs />
-        <main className="flex-1 bg-[#F7F7F5]">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 bg-[#F7F7F5]">{children}</main>
 
         {/* Consolidated Ecosystem Footer — Zero duplicate links + full @rupam.co.uk directory */}
         <footer className="border-t border-slate-200 bg-white text-slate-700">

@@ -53,12 +53,12 @@ const SeoLandingPage = lazy(() =>
 export type { QuickCard, AppTab } from "./StudioWorkspace";
 
 const CalmLoader: React.FC = () => (
-  <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 p-6">
+  <main id="main-content" tabIndex={-1} className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 p-6">
     <div className="w-12 h-12 rounded-full bg-teal-200/80 animate-pulse mb-3" />
     <p className="text-xs font-bold text-slate-500 tracking-widest uppercase">
       Loading Rupam…
     </p>
-  </div>
+  </main>
 );
 
 const GlobalThemeBinder: React.FC = () => {
@@ -89,6 +89,12 @@ export default function App() {
       <PersonaProvider>
         <CalmStateProvider>
           <GlobalThemeBinder />
+          <a
+            href="#main-content"
+            className="fixed left-3 top-3 z-[100] -translate-y-[150%] rounded-lg bg-slate-950 px-4 py-3 text-sm font-bold text-white focus:translate-y-0"
+          >
+            Skip to main content
+          </a>
           <Suspense fallback={<CalmLoader />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
@@ -116,14 +122,23 @@ export default function App() {
               <Route path="/resources" element={<ResourcesPage />} />
               <Route path="/trust" element={<TrustPage />} />
               <Route path="/kiosk" element={<KioskPage />} />
-              <Route path="/calm" element={<CalmRoutineComposer />} />
+              <Route
+                path="/calm"
+                element={
+                  <main id="main-content" tabIndex={-1}>
+                    <CalmRoutineComposer />
+                  </main>
+                }
+              />
               <Route
                 path="/studio"
                 element={
                   inviteUnlocked ? (
                     <StudioWorkspace />
                   ) : (
-                    <InviteAccessGate onUnlocked={() => setInviteUnlocked(true)} />
+                    <main id="main-content" tabIndex={-1}>
+                      <InviteAccessGate onUnlocked={() => setInviteUnlocked(true)} />
+                    </main>
                   )
                 }
               />

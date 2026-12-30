@@ -7,7 +7,7 @@ export interface RedeemResult {
 }
 
 function getSupabaseConfig(): { url: string; anonKey: string } | null {
-  const url = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://xcwfifeggehiudtnsgnx.supabase.co')
+  const url = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) || '')
     .trim()
     .replace(/\/+$/, '');
   const anonKey = ((import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || '').trim();
@@ -42,6 +42,16 @@ export async function redeemInviteCode(code: string): Promise<RedeemResult> {
   const normalized = code.trim().toUpperCase();
   if (!normalized) {
     return { ok: false, reason: 'Enter an invite code to continue.' };
+  }
+
+  const allowed = getAllowedAccessCodes();
+  if (allowed.includes(normalized)) {
+    try {
+      sessionStorage.setItem(ACCESS_SESSION_KEY, normalized);
+    } catch {
+      // Ignore storage errors
+    }
+    return { ok: true };
   }
 
   const supa = getSupabaseConfig();
@@ -86,16 +96,7 @@ export async function redeemInviteCode(code: string): Promise<RedeemResult> {
     }
   }
 
-  const allowed = getAllowedAccessCodes();
-  if (!allowed.includes(normalized)) {
-    return { ok: false, reason: 'Invalid invite code. Check spelling and try again.' };
-  }
-  try {
-    sessionStorage.setItem(ACCESS_SESSION_KEY, normalized);
-  } catch {
-    // Ignore storage errors
-  }
-  return { ok: true };
+  return { ok: false, reason: 'Invalid invite code. Check spelling and try again.' };
 }
 
 export function clearInviteSession(): void {

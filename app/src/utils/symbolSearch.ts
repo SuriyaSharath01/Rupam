@@ -42,7 +42,7 @@ export async function loadOpenMojiCatalog(): Promise<SymbolAsset[]> {
   cachedOpenMojiCatalog = entries.map((entry) => ({
     id: entry.id,
     label: entry.label,
-    imagePath: `https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/${entry.hex}.svg`,
+    imagePath: `/symbols/openmoji/${entry.hex}.svg`,
     source: "openmoji" as const,
     license: "CC BY-SA 4.0",
     commercialSafe: true,
@@ -58,7 +58,10 @@ export function filterCommercialSafe(assets: SymbolAsset[]): SymbolAsset[] {
   return assets.filter((item) => Boolean(item.commercialSafe) && !isNonCommercialLicense(item.license));
 }
 
-export function searchLocalSymbols(query: string, openMojiAssets: SymbolAsset[] = getOpenMojiCatalog()): SymbolAsset[] {
+export function searchLocalSymbols(
+  query: string,
+  openMojiAssets: SymbolAsset[] = getOpenMojiCatalog(),
+): SymbolAsset[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
 

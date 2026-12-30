@@ -48,13 +48,16 @@ export async function searchSymbolsCommercialSafe(
   const openMojiList = query.trim() ? await loadOpenMojiCatalog() : [];
   const localMatches = filterCommercialSafe(searchLocalSymbols(query, openMojiList));
   const cachedMatches = query.trim() ? await getCachedSymbolsByQuery(query) : [];
+  const availableCachedMatches = options.includeRemote === true
+    ? cachedMatches
+    : cachedMatches.filter((item) => !/^https?:\/\//i.test(item.imagePath));
 
   const mergedBase = new Map<string, SymbolAsset>();
-  for (const item of [...localMatches, ...cachedMatches]) {
+  for (const item of [...localMatches, ...availableCachedMatches]) {
     mergedBase.set(item.imagePath, item);
   }
 
-  if (!options.includeRemote || !query.trim()) {
+  if (options.includeRemote !== true || !query.trim()) {
     return filterCommercialSafe(Array.from(mergedBase.values()));
   }
 

@@ -18,6 +18,7 @@ export async function searchSymbols(params: {
   source?: SymbolSource | 'all';
   limit?: number;
   signal?: AbortSignal;
+  includeRemote?: boolean;
 }): Promise<SymbolResult[]> {
   const query = params.q.trim();
   if (!query) return [];
@@ -40,8 +41,9 @@ export async function searchSymbols(params: {
       }));
   };
 
-  if (import.meta.env.PROD && !import.meta.env.VITE_SYMBOL_API_URL) {
-    return localFallback();
+  const localResults = localFallback();
+  if (!params.includeRemote || (import.meta.env.PROD && !import.meta.env.VITE_SYMBOL_API_URL)) {
+    return localResults;
   }
 
   try {
@@ -56,9 +58,18 @@ export async function searchSymbols(params: {
     if (!res.ok) {
       throw new Error(`Search failed (${res.status})`);
     }
-    return res.json();
+    const remoteResults = (await res.json()) as SymbolResult[];
+    const seen = new Set(localResults.map((item) => `${item.label.toLowerCase()}::${item.image_url}`));
+    const merged = [...localResults];
+    for (const item of remoteResults) {
+      const key = `${item.label.toLowerCase()}::${item.image_url}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+    return merged.slice(0, params.limit ?? 30);
   } catch (err: unknown) {
     if ((err as { name?: string })?.name === 'AbortError') throw err;
-    return localFallback();
+    return localResults;
   }
 }

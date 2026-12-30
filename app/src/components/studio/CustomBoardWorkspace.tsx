@@ -234,6 +234,7 @@ export function CustomBoardWorkspace<
   const activeBoardTheme = BOARD_THEMES.find((t) => t.id === boardTheme) ?? BOARD_THEMES[0];
   const [extendedSymbols, setExtendedSymbols] = useState<(SymbolCatalogItem & { asset?: SymbolAsset })[]>([]);
   const [searchingExtended, setSearchingExtended] = useState(false);
+  const [onlineSearchEnabled, setOnlineSearchEnabled] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -247,7 +248,10 @@ export function CustomBoardWorkspace<
     setSearchingExtended(true);
     const timer = window.setTimeout(async () => {
       try {
-        const hits = await searchSymbolsCommercialSafe(q, { includeRemote: true, timeoutMs: 4000 });
+        const hits = await searchSymbolsCommercialSafe(q, {
+          includeRemote: onlineSearchEnabled,
+          timeoutMs: 4000,
+        });
         if (cancelled) return;
         const localPaths = new Set(filteredSymbols.map((s) => s.svgPath));
         const mapped: (SymbolCatalogItem & { asset?: SymbolAsset })[] = [];
@@ -272,7 +276,7 @@ export function CustomBoardWorkspace<
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [selectedCategory, symbolSearch, filteredSymbols]);
+  }, [selectedCategory, symbolSearch, filteredSymbols, onlineSearchEnabled]);
 
   const dockSymbols = useMemo(() => {
     const combined: (SymbolCatalogItem & { asset?: SymbolAsset })[] = [
@@ -703,6 +707,19 @@ export function CustomBoardWorkspace<
             </button>
           )}
         </div>
+
+        <label className="mb-2.5 flex min-h-12 cursor-pointer items-center gap-2 text-xs font-medium text-slate-800">
+          <input
+            type="checkbox"
+            checked={onlineSearchEnabled}
+            onChange={(event) => setOnlineSearchEnabled(event.target.checked)}
+            className="h-5 w-5 accent-slate-900"
+          />
+          <span>
+            Allow online search
+            <span className="block text-slate-600">Search terms go to OpenSymbols.</span>
+          </span>
+        </label>
 
         {categories.length > 0 && (
           <div className="mb-2.5 flex gap-1 overflow-x-auto pb-1">

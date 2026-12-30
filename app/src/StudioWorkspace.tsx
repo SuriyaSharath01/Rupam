@@ -2287,7 +2287,7 @@ function StudioWorkspace() {
             </div>
           )}
 
-          <main className="flex-1 min-w-0 overflow-y-auto bg-[#E9EDF2] px-4 sm:px-8 py-6 pb-16">
+          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 overflow-y-auto bg-[#E9EDF2] px-4 sm:px-8 py-6 pb-16">
             <div className="w-full">
               {hasRestoredDraft && (
                 <div

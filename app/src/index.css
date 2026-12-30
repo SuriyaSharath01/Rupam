@@ -63,9 +63,23 @@ body.font-dyslexic * {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 2px solid #d45a1a;
-  outline-offset: 2px;
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 3px solid #B84710 !important;
+  outline-offset: 3px !important;
+}
+
+[class~="text-[#D45A1A]"],
+[class~="hover:text-[#D45A1A]"]:hover {
+  color: #B84710 !important;
+}
+
+[class~="bg-[#D45A1A]"],
+[class~="hover:bg-[#D45A1A]"]:hover {
+  background-color: #B84710 !important;
 }
 
 
@@ -888,17 +902,21 @@ body.low-arousal .spark-float-char {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
   .spark-liquid-text,
   .spark-mist-word,
   .spark-lanyard-unfold,
   .spark-float-word,
-  .spark-float-char {
-    animation: none !important;
-    transform: none !important;
-  }
+  .spark-float-char,
   .spark-breeze-active {
     transform: none !important;
-    transition: none !important;
   }
 }
 

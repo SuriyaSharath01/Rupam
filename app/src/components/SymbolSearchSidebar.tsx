@@ -49,6 +49,7 @@ export const SymbolSearchSidebar: React.FC<Props> = ({ onSelectSymbol, onClose }
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [factoryTick, setFactoryTick] = useState(0);
+  const [onlineSearchEnabled, setOnlineSearchEnabled] = useState(false);
 
   useEffect(() => {
     void loadHybridFactory();
@@ -103,6 +104,7 @@ export const SymbolSearchSidebar: React.FC<Props> = ({ onSelectSymbol, onClose }
           source: apiSource,
           limit: 24,
           signal: controller.signal,
+          includeRemote: onlineSearchEnabled,
         });
         const merged: SidebarSymbolItem[] = [];
         const seen = new Set<string>();
@@ -134,7 +136,7 @@ export const SymbolSearchSidebar: React.FC<Props> = ({ onSelectSymbol, onClose }
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, activeSource, factoryTick]);
+  }, [query, activeSource, factoryTick, onlineSearchEnabled]);
 
   const hybridTotal = getHybridFactoryStats()?.totalHybrid ?? 25626;
 
@@ -170,6 +172,19 @@ export const SymbolSearchSidebar: React.FC<Props> = ({ onSelectSymbol, onClose }
         placeholder="Search cold water, dentist, not hungry..."
         className="min-h-12 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
       />
+
+      <label className="mt-1 flex min-h-12 cursor-pointer items-center gap-2 text-xs font-medium text-slate-800">
+        <input
+          type="checkbox"
+          checked={onlineSearchEnabled}
+          onChange={(event) => setOnlineSearchEnabled(event.target.checked)}
+          className="h-5 w-5 accent-slate-900"
+        />
+        <span>
+          Allow online search
+          <span className="block text-slate-600">Search terms are sent to the configured service.</span>
+        </span>
+      </label>
 
       <div className="mt-2 flex gap-1 overflow-x-auto pb-1">
         {SOURCE_TABS.map((tab) => (
