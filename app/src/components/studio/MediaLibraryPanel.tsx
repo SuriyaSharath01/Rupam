@@ -19,6 +19,7 @@ import {
 import { scrubClinicalText } from '../../utils/piiScrubber';
 import { useCalmState } from '../../context/CalmStateContext';
 import type { QuickCard, AppTab } from '../../App';
+import { PhotoToSymbolPanel } from './PhotoToSymbolPanel';
 
 export interface MediaLibraryPanelProps {
   photos: ResidentPhotoItem[];
@@ -376,6 +377,8 @@ export function MediaLibraryPanel(props: MediaLibraryPanelProps) {
                 <span>Private On-Device · No Location Data</span>
               </span>
             </div>
+
+            <PhotoToSymbolPanel />
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
